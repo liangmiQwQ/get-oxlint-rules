@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readdir, realpath, symlink, writeFile } from 'node:fs/p
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { expect, it } from 'vite-plus/test'
+import { expect, it, vi } from 'vite-plus/test'
 
 import { getOxlintPlugins, getRules, getRulesByCategory } from '../src/index.ts'
 
@@ -23,8 +23,11 @@ it('falls back to the oxlint bundled by vite-plus when the project has no oxlint
   await writeFile(join(project, 'package.json'), '{}')
   await symlink(await realpath('node_modules/vite-plus'), join(project, 'node_modules/vite-plus'))
   const { versions } = await import('vite-plus/versions')
+  // Earlier tests may have kept rules of the same oxlint version in memory, so load a fresh copy.
+  vi.resetModules()
+  const { getRules: getFreshRules } = await import('../src/index.ts')
 
-  const rules = await getRules({ cwd: project, cacheDir: join(project, '.cache') })
+  const rules = await getFreshRules({ cwd: project, cacheDir: join(project, '.cache') })
 
   expect(rules.length).toBeGreaterThan(0)
   expect(await readdir(join(project, '.cache'))).toEqual([`rules-${versions.oxlint}.json`])
