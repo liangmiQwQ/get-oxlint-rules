@@ -27,6 +27,21 @@ Options:
 | `via`      | Only use the `oxlint` that this package depends on, like `vite-plus`. Throws instead of falling back. |
 | `cacheDir` | Directory for cached data.                                                                            |
 
+## Rule aliases
+
+`getRuleAliases(options?)` returns a promise for a `ReadonlyMap<string, string>` that maps short built-in rule names to their plugin-prefixed names and back. It accepts the same options as `getRules`.
+
+```ts
+import { getRuleAliases } from 'get-oxlint-rules'
+
+const aliases = await getRuleAliases()
+
+aliases.get('no-debugger') // 'eslint/no-debugger'
+aliases.get('import/no-default-export') // 'no-default-export'
+```
+
+When several plugins share a rule name, only the rule Oxlint selects gets the short name. For example, `no-negated-condition` resolves to `eslint/no-negated-condition`, so `aliases.get('unicorn/no-negated-condition')` returns `undefined`.
+
 ## License
 
 [MIT](./LICENSE) License © [Liang Mi](https://github.com/liangmiQwQ) and contributors.
