@@ -27,20 +27,21 @@ Options:
 | `via`      | Only use the `oxlint` that this package depends on, like `vite-plus`. Throws instead of falling back. |
 | `cacheDir` | Directory for cached data.                                                                            |
 
-## Rule aliases
+## Find a rule
 
-`getRuleAliases(options?)` returns a promise for a `ReadonlyMap<string, string>` that maps short built-in rule names to their plugin-prefixed names and back. It accepts the same options as `getRules`.
+`getRule(name, options?)` finds a built-in rule by its short or plugin-prefixed name, and returns `undefined` if there is no such rule. It accepts the same options as `getRules`.
 
 ```ts
-import { getRuleAliases } from 'get-oxlint-rules'
+import { getRule } from 'get-oxlint-rules'
 
-const aliases = await getRuleAliases()
+await getRule('no-debugger')
+// { scope: 'eslint', value: 'no-debugger', category: 'correctness', ... }
 
-aliases.get('no-debugger') // 'eslint/no-debugger'
-aliases.get('import/no-default-export') // 'no-default-export'
+await getRule('jsx-a11y/alt-text')
+// { scope: 'jsx_a11y', value: 'alt-text', category: 'correctness', ... }
 ```
 
-When several plugins share a rule name, only the rule Oxlint selects gets the short name. For example, `no-negated-condition` resolves to `eslint/no-negated-condition`, so `aliases.get('unicorn/no-negated-condition')` returns `undefined`.
+When several plugins share a short name, you get the rule Oxlint selects. For example, `no-negated-condition` finds the `eslint` rule, so use `unicorn/no-negated-condition` for the `unicorn` one.
 
 ## License
 
